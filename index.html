@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🪼VickOS🪼</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;800&family=Playfair+Display:wght@900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ff0055;
+            --secondary: #6a00ff;
+            --neon-blue: #00f2ff;
+            --bg-dark: #0a0015;
+            --neon-glow: 0 0 20px rgba(255, 0, 85, 0.8), 0 0 40px rgba(106, 0, 255, 0.6);
+            --text-neon: 0 0 10px rgba(255, 0, 85, 1), 0 0 20px rgba(255, 0, 85, 0.5);
+        }
+
+        * { box-sizing: border-box; touch-action: none; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0; font-family: 'Montserrat', sans-serif;
+            background: radial-gradient(circle at center, #1a0033 0%, #05000a 100%);
+            overflow: hidden; height: 100vh; color: white; transition: background 0.2s;
+        }
+
+        body.damage { background: #ff0000 !important; }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; z-index: -1; filter: blur(2px); }
+
+        /* Contador Detallado */
+        #day-counter {
+            position: fixed; top: 15px; width: 100%; text-align: center;
+            font-weight: 800; font-size: 0.75rem; letter-spacing: 1px;
+            color: var(--primary); text-shadow: var(--text-neon); z-index: 1000;
+            padding: 0 10px;
+        }
+
+        .app-container {
+            height: 100vh; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; padding: 15px;
+        }
+
+        section {
+            display: none; width: 100%; max-width: 420px;
+            animation: slideIn 0.5s ease-out;
+        }
+        .active { display: block; }
+
+        @keyframes slideIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        .glass-card {
+            background: rgba(15, 0, 30, 0.9); backdrop-filter: blur(25px);
+            border-radius: 40px; padding: 25px 20px;
+            border: 2px solid var(--primary); 
+            box-shadow: var(--neon-glow); text-align: center;
+        }
+
+        h1 { 
+            font-family: 'Playfair Display', serif; 
+            background: linear-gradient(45deg, #ff0055, #6a00ff); 
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+            font-size: 2.2rem; margin: 0;
+            filter: drop-shadow(0 0 10px rgba(255, 0, 85, 0.5));
+        }
+        
+        .pink-text { 
+            font-family: 'Dancing Script', cursive; 
+            color: #ff80ab; font-size: 1.8rem; margin: 5px 0;
+            text-shadow: 0 0 15px #ff0055;
+        }
+
+        .story-p { font-size: 0.95rem; font-style: italic; color: #eee; margin: 15px 0; line-height: 1.4; text-shadow: 0 0 5px rgba(255,255,255,0.3); }
+
+        .game-viewport {
+            width: 100%; height: 320px; background: rgba(0,0,0,0.7);
+            border-radius: 25px; margin: 10px 0; position: relative;
+            overflow: hidden; border: 2px solid var(--secondary);
+            box-shadow: inset 0 0 20px var(--secondary);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: white; border: none; padding: 15px; border-radius: 50px;
+            font-weight: 800; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.6);
+            width: 85%; text-transform: uppercase; margin: 8px auto;
+            display: block;
+        }
+        .btn:active { transform: scale(0.95); box-shadow: 0 0 40px var(--primary); }
+        
+        .btn-menu { background: none; border: 2px solid var(--secondary); font-size: 0.7rem; width: 60%; color: var(--secondary); text-shadow: 0 0 5px var(--secondary); }
+
+        .target-heart { position: absolute; font-size: 45px; cursor: pointer; filter: drop-shadow(0 0 15px #ff0055) drop-shadow(0 0 30px #ff0055); z-index: 50; }
+        .status { font-weight: 800; color: #ff0055; text-shadow: 0 0 15px rgba(255,0,85,1); font-size: 1rem; margin-bottom: 5px; }
+        
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        .tile { 
+            aspect-ratio: 1; background: #1a0033; border-radius: 12px; border: 2px solid var(--primary); 
+            display: flex; align-items: center; justify-content: center; font-size: 1.6rem; 
+            color: transparent; transition: 0.4s; box-shadow: 0 0 10px rgba(255, 0, 85, 0.2);
+        }
+        .tile.flipped { 
+            background: #220044; color: initial; border-color: var(--neon-blue); 
+            box-shadow: 0 0 15px var(--neon-blue); text-shadow: 0 0 10px white;
+        }
+        
+        .arcade-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .arcade-btn { 
+            background: rgba(106, 0, 255, 0.1); border: 2px solid var(--secondary); 
+            color: white; padding: 12px; border-radius: 15px; font-size: 0.75rem; 
+            cursor: pointer; transition: 0.3s; box-shadow: 0 0 10px rgba(106, 0, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="day-counter">❤️ JUNTOS DESDE HACE: <br><span id="timer-val">Cargando eternidad...</span> ❤️</div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="app-container">
+        <section id="sec-welcome" class="active">
+            <div class="glass-card">
+                <div style="font-size: 4rem; filter: drop-shadow(0 0 20px #ffee00);">✨</div>
+                <h1>VickOS</h1>
+                <p class="pink-text">Bienvenida</p>
+                <p class="story-p">Sistema de juego hecho especialmente para ti bonita. Lista?</p>
+                <button class="btn" onclick="startEverything()">ENTRAR</button>
+            </div>
+        </section>
+
+        <section id="sec-0">
+            <div class="glass-card">
+                <h1>VickOS v1.0.0</h1>
+                <p class="pink-text">Saga 14 de Febrero</p>
+                <button class="btn" onclick="go('difficulty')">MODO HISTORIA</button>
+                <button class="btn" style="background:none; border:2px solid var(--secondary); box-shadow: 0 0 15px var(--secondary);" onclick="go('arcade')">MODO ARCADE</button>
+            </div>
+        </section>
+
+        <section id="sec-difficulty">
+            <div class="glass-card">
+                <h1>DIFICULTAD</h1>
+                <p class="story-p">¿Qué tan intenso es nuestro amor hoy nena?</p>
+                <button class="btn" style="background:#00f2ff33; border:1px solid #00f2ff" onclick="setDiff('facil')">FÁCIL</button>
+                <button class="btn" style="background:#6a00ff33; border:1px solid #6a00ff" onclick="setDiff('dificil')">DIFÍCIL</button>
+                <button class="btn" style="background:#ff005533; border:1px solid #ff0055" onclick="setDiff('imposible')">IMPOSIBLE</button>
+                <button class="btn btn-menu" onclick="go(0)">VOLVER</button>
+            </div>
+        </section>
+
+        <section id="sec-arcade">
+            <div class="glass-card">
+                <h1>SELECTOR</h1>
+                <div class="arcade-grid">
+                    <button class="arcade-btn" onclick="go(1)">1. REFLEJOS</button>
+                    <button class="arcade-btn" onclick="go(2)">2. PUNTERÍA</button>
+                    <button class="arcade-btn" onclick="go(3)">3. ESQUIVA</button>
+                    <button class="arcade-btn" onclick="go(4)">4. BESITOS</button>
+                    <button class="arcade-btn" onclick="go(5)">5. LABERINTO</button>
+                    <button class="arcade-btn" onclick="go(6)">6. MEMORIA</button>
+                </div>
+                <button class="btn btn-menu" style="margin-top:20px" onclick="go(0)">VOLVER</button>
+            </div>
+        </section>
+
+        <section id="story-screen"><div class="glass-card"><h1 id="st-title"></h1><p class="story-p" id="st-text"></p><button class="btn" id="st-btn">JUGAR</button></div></section>
+
+        <section id="sec-1"><div class="glass-card"><div class="status" id="st1">Corazones: 0 / 25</div><div class="game-viewport" id="v1"></div><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+        
+        <section id="sec-2"><div class="glass-card"><div class="status" id="st2">Puntería: 0 / 20</div><div class="game-viewport" id="v2" style="background:#0a0015;"></div><button class="btn" id="n2" style="display:none" onclick="handleNext(3)">CONTINUAR</button><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+
+        <section id="sec-3"><div class="glass-card"><div class="status" id="st3">Escudo: 0%</div><div class="game-viewport" id="v3" style="background:#000;"><div id="hero" style="position:absolute; font-size:40px; left:45%; bottom:20px;">❤️</div></div><button class="btn" id="n3" style="display:none" onclick="handleNext(4)">CONTINUAR</button><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+
+        <section id="sec-4"><div class="glass-card"><div class="status" id="st4">Besos: 0 / 35</div><div class="game-viewport" id="v4"><div id="kiss" style="position:absolute; font-size:55px; cursor:pointer;">💋</div></div><button class="btn" id="n4" style="display:none" onclick="handleNext(5)">CONTINUAR</button><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+
+        <section id="sec-5"><div class="glass-card"><div class="status">LABERINTO NEON</div><div class="game-viewport" id="v5"><div style="width:100%; height:120px; background:rgba(255,0,85,0.15); position:absolute; top:100px; border-top:2px solid var(--primary); border-bottom:2px solid var(--primary);"><span id="start" style="position:absolute; left:10px; top:40px; font-size:35px; z-index:10;">❤️</span><span id="end" style="position:absolute; right:10px; top:40px; font-size:35px;">💍</span></div></div><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+
+        <section id="sec-6"><div class="glass-card"><div class="status">MEMORIA</div><div class="grid" id="v6"></div><button class="btn" id="n6" style="display:none; margin-top:10px;" onclick="go(7)">REVELAR PREMIO FINAL</button><button class="btn btn-menu" onclick="go(0)">SALIR</button></div></section>
+
+        <section id="sec-7">
+            <div class="glass-card">
+                <div style="position:relative; height: 320px; border-radius:30px; border: 3px solid var(--primary); overflow:hidden;">
+                    <div style="padding:25px; background:white; color:#000; height:100%; display:flex; flex-direction:column; justify-content:center;">
+                        <h1 style="-webkit-text-fill-color: #ff0055;">¡TE AMO!</h1>
+                        <p class="pink-text" style="text-shadow: none; color: #6a00ff;">Feliz 14 de Febrero</p>
+                        <p style="font-weight: 800;">Has ganado mi corazón por siempre.</p>
+                        <div style="border-top:2px dashed #ff0055; margin-top:10px; padding-top:10px; font-weight:900; color: #ff0055;">🎫 VALE POR: TODO MI MUNDO</div>
+                    </div>
+                    <canvas id="scratch" style="position:absolute; top:0; left:0; width:100%; height:100%; cursor:crosshair;"></canvas>
+                </div>
+                <button class="btn" style="margin-top:15px" onclick="go(0)">VOLVER AL INICIO</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        let isStory = false; let diff = 'facil'; let intervals = [];
+        const clearAll = () => { intervals.forEach(clearInterval); intervals = []; };
+
+        // --- CONTADOR DE TIEMPO EXACTO ---
+        const startContact = new Date('2025-05-11T00:00:00');
+        function updateTimer() {
+            const now = new Date();
+            const diffMs = now - startContact;
+            
+            const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+            document.getElementById('timer-val').innerText = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+        }
+        setInterval(updateTimer, 1000); updateTimer();
+
+        // --- DATOS HISTORIA ---
+        const storyData = {
+            facil: [
+                { t: "CAPÍTULO 1", p: "Mis reflejos solo buscan encontrarte..." },
+                { t: "CAPÍTULO 2", p: "Saber llegar a tu corazón en el momento exacto." },
+                { t: "CAPÍTULO 3", p: "Nuestro amor es el escudo ante cualquier rayo." },
+                { t: "CAPÍTULO 4", p: "Atraparía cada uno de tus besos en el aire." },
+                { t: "CAPÍTULO 5", p: "Siempre encontraremos la salida juntos." },
+                { t: "CAPÍTULO 6", p: "Mis recuerdos favoritos son contigo." }
+            ],
+            dificil: [
+                { t: "EL DESPERTAR", p: "Desde el primer segundo en que te vi, mi alma supo que el juego de la vida por fin tenía sentido. Eres la luz neón que ilumina mis noches más oscuras." },
+                { t: "PUNTERÍA VITAL", p: "No es suerte, es el destino. Cada latido de mi corazón está calibrado para vibrar en tu misma frecuencia, apuntando siempre hacia tu felicidad." },
+                { t: "ESCUDO ETERNO", p: "El mundo puede lanzar sus tormentas más feroces, pero entre tus brazos he encontrado el refugio invulnerable." },
+                { t: "DULCE VENENO", p: "Tus besos son la adicción de la que jamás quiero rehabilitarme. Cada uno es un sello de fuego en mi alma." },
+                { t: "EL DESTINO", p: "Incluso en el laberinto más complejo del universo, mis pies caminarían a ciegas solo por el rastro de tu perfume." },
+                { t: "MEMORIA SAGRADA", p: "He guardado cada risa, cada mirada y cada silencio en el cofre de mi memoria. Eres la historia más bella." }
+            ],
+            imposible: [
+                { t: "ALMAS ENTRELAZADAS", p: "Eres la manifestación física de todos mis deseos más profundos. Mis reflejos no solo te buscan, te necesitan para confirmar que estoy vivo. Eres mi aire, mi sangre y mi fuego eterno." },
+                { t: "CORAZÓN DE DIAMANTE", p: "He forjado mi amor por ti en la presión de mil universos. Mi puntería es infalible porque no busco tu rostro, busco el núcleo de tu alma, donde reside mi hogar." },
+                { t: "GUERRA Y PAZ", p: "Que caigan los rayos y se abran los cielos, porque mientras sostenga tu mano, soy un Dios. Mi escudo es tu amor, y mi victoria es verte sonreír cada mañana." },
+                { t: "ÉXTASIS TOTAL", p: "Tus besos son galaxias explotando en mi piel. Atraparía millones de ellos en un suspiro, porque cada uno me otorga la inmortalidad. Eres el sueño eterno." },
+                { t: "EL ÚLTIMO MAPA", p: "Si el universo colapsara y solo quedara un camino, sería el que lleva a ti. He quemado todos los mapas porque tú eres mi única dirección, mi principio y mi fin." },
+                { t: "ETERNIDAD", p: "Incluso si perdiera la conciencia de quién soy, mis células recordarían el código de tu amor. Eres la huella imborrable, el recuerdo que define mi existencia. Te amo con locura." }
+            ]
+        };
+
+        function startEverything() { document.getElementById('bgMusic').play().catch(()=>{}); go(0); }
+        function setDiff(d) { diff = d; isStory = true; showStory(1); }
+        function showStory(num) { clearAll(); const data = storyData[diff][num-1]; document.getElementById('st-title').innerText = data.t; document.getElementById('st-text').innerText = data.p; document.getElementById('st-btn').onclick = () => go(num); go('story-screen'); }
+        function handleNext(nextNum) { if (isStory) showStory(nextNum); else go('arcade'); }
+
+        function go(id) {
+            if (id === 0 || id === 'arcade') isStory = false;
+            clearAll();
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            const target = document.getElementById('sec-'+id) || document.getElementById(id);
+            if(target) target.classList.add('active');
+            if(id === 1) play1(); if(id === 2) play2(); if(id === 3) play3();
+            if(id === 4) play4(); if(id === 5) play5(); if(id === 6) play6();
+            if(id === 7) play7();
+        }
+
+        // --- BG CANVAS ---
+        const canvas = document.getElementById('bg-canvas'); const ctx = canvas.getContext('2d');
+        let heartParts = []; function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+        for(let i=0; i<40; i++) heartParts.push({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, s: Math.random()*20+15, v: Math.random()*2+1 });
+        function drawBg() { ctx.clearRect(0,0,canvas.width, canvas.height); ctx.shadowBlur = 15; ctx.shadowColor = "#ff0055"; ctx.fillStyle = "rgba(255, 0, 85, 0.5)"; heartParts.forEach(h => { h.y -= h.v; if(h.y < -40) h.y = canvas.height+40; ctx.font = h.s+"px Arial"; ctx.fillText("❤️", h.x, h.y); }); requestAnimationFrame(drawBg); }
+        drawBg();
+
+        // --- LÓGICA JUEGOS ---
+        function play1() {
+            let s = 0; const v = document.getElementById('v1'); v.innerHTML = "";
+            let time = diff === 'imposible' ? 450 : (diff === 'dificil' ? 550 : 750);
+            const l = setInterval(() => {
+                const h = document.createElement('div'); h.innerHTML = "❤️";
+                h.style.cssText = `position:absolute; left:${Math.random()*85}%; top:${Math.random()*85}%; font-size:45px; cursor:pointer;`;
+                h.onpointerdown = () => { s++; h.remove(); document.getElementById('st1').innerText=`Corazones: ${s}/25`; if(s>=25) handleNext(2); };
+                v.appendChild(h); setTimeout(() => h.remove(), time - 100);
+            }, time);
+            intervals.push(l);
+        }
+
+        function play2() {
+            let s = 0; const v = document.getElementById('v2'); v.innerHTML = "";
+            document.getElementById('n2').style.display = 'none';
+            let speed = diff === 'imposible' ? 0.3 : (diff === 'dificil' ? 0.2 : 0.15);
+            const l = setInterval(() => {
+                const t = document.createElement('div'); t.className = 'target-heart'; t.innerHTML = "💝";
+                let lx = Math.random()*70 + 5, ly = Math.random()*70 + 5;
+                t.style.left = lx + "%"; t.style.top = ly + "%";
+                t.onpointerdown = (e) => { e.stopPropagation(); s++; t.remove(); document.getElementById('st2').innerText = `Puntería: ${s} / 20`; if(s >= 20) { clearAll(); document.getElementById('n2').style.display = 'block'; }};
+                v.appendChild(t); let count = 0;
+                const mov = setInterval(() => { t.style.left = (lx + Math.sin(count)*15) + "%"; t.style.top = (ly + Math.cos(count)*15) + "%"; count += speed; }, 40);
+                setTimeout(() => { clearInterval(mov); if(t.parentNode) t.remove(); }, 1200);
+            }, 800);
+            intervals.push(l);
+        }
+
+        function play3() {
+            let d = 0; const h = document.getElementById('hero'), v = document.getElementById('v3');
+            v.onpointermove = (e) => { const r = v.getBoundingClientRect(); h.style.left = Math.max(0, Math.min((e.clientX || (e.touches ? e.touches[0].clientX : 0)) - r.left - 20, v.clientWidth-40)) + "px"; };
+            let bSpeed = diff === 'imposible' ? 18 : (diff === 'dificil' ? 14 : 10);
+            let bFreq = diff === 'imposible' ? 200 : (diff === 'dificil' ? 300 : 450);
+            const o = setInterval(() => {
+                const b = document.createElement('div'); b.innerHTML = "⚡"; b.style.cssText = `position:absolute; top:-40px; left:${Math.random()*90}%; font-size:35px; color:#00f2ff;`;
+                v.appendChild(b); let bp = -40;
+                const f = setInterval(() => { 
+                    bp += bSpeed; b.style.top = bp+"px"; 
+                    const hr = h.getBoundingClientRect(), br = b.getBoundingClientRect();
+                    if(!(hr.right<br.left||hr.left>br.right||hr.bottom<br.top||hr.top>br.bottom)) { d=Math.max(0,d-20); b.remove(); document.body.classList.add('damage'); setTimeout(()=>document.body.classList.remove('damage'),100); }
+                    if(bp>350) { b.remove(); clearInterval(f); }
+                }, 25);
+            }, bFreq);
+            const p = setInterval(() => { d++; document.getElementById('st3').innerText=`Escudo: ${d}%`; if(d>=100) { clearAll(); document.getElementById('n3').style.display='block'; } }, 100);
+            intervals.push(o, p);
+        }
+
+        function play4() {
+            let s = 0; const k = document.getElementById('kiss');
+            let speed = diff === 'imposible' ? 500 : (diff === 'dificil' ? 700 : 950);
+            k.onpointerdown = () => { s++; document.getElementById('st4').innerText=`Besos: ${s}/35`; k.style.left=Math.random()*80+"%"; k.style.top=Math.random()*80+"%"; if(s>=35) document.getElementById('n4').style.display='block'; };
+            const j = setInterval(() => { k.style.left=Math.random()*80+"%"; k.style.top=Math.random()*80+"%"; }, speed);
+            intervals.push(j);
+        }
+
+        function play5() {
+            const s = document.getElementById('start'), v = document.getElementById('v5'); let dr = false;
+            s.onpointerdown = () => dr = true;
+            v.onpointermove = (e) => {
+                if(!dr) return; const r = v.getBoundingClientRect();
+                const cx = (e.clientX || (e.touches ? e.touches[0].clientX : 0)) - r.left, cy = (e.clientY || (e.touches ? e.touches[0].clientY : 0)) - r.top;
+                if(cy < 100 || cy > 220) { dr=false; s.style.left="10px"; s.style.top="40px"; }
+                else { s.style.left=cx-15+"px"; s.style.top=cy-100-20+"px"; const er=document.getElementById('end').getBoundingClientRect(), sr=s.getBoundingClientRect(); if(!(sr.right<er.left||sr.left>er.right||sr.bottom<er.top||sr.top>er.bottom)) handleNext(6); }
+            };
+            window.onpointerup = () => dr = false;
+        }
+
+        function play6() {
+            const icons = ['🍕','🍕','💎','💎','🧸','🧸','🌈','🌈','🌹','🌹','🥂','🥂','🍭','🍭','💖','💖'];
+            const shuf = icons.sort(() => Math.random()-0.5);
+            const g = document.getElementById('v6'); g.innerHTML = ""; let flippedTiles = []; let lockBoard = false;
+            shuf.forEach(icon => {
+                const tile = document.createElement('div'); tile.className = 'tile'; tile.dataset.icon = icon; tile.innerHTML = icon;
+                tile.addEventListener('pointerdown', () => {
+                    if(lockBoard || tile.classList.contains('flipped')) return;
+                    tile.classList.add('flipped'); flippedTiles.push(tile);
+                    if(flippedTiles.length === 2) {
+                        lockBoard = true;
+                        if(flippedTiles[0].dataset.icon === flippedTiles[1].dataset.icon) { flippedTiles = []; lockBoard = false; if(document.querySelectorAll('.flipped').length === 16) document.getElementById('n6').style.display = 'block'; }
+                        else { setTimeout(() => { flippedTiles.forEach(t => t.classList.remove('flipped')); flippedTiles = []; lockBoard = false; }, 800); }
+                    }
+                });
+                g.appendChild(tile);
+            });
+        }
+
+        function play7() {
+            const c = document.getElementById('scratch'), x = c.getContext('2d');
+            c.width = c.offsetWidth; c.height = c.offsetHeight;
+            x.fillStyle = "#1a0033"; x.fillRect(0,0,c.width, c.height);
+            x.globalCompositeOperation = 'destination-out';
+            const scratch = (e) => { 
+                const r = c.getBoundingClientRect(); 
+                const px = (e.clientX || (e.touches ? e.touches[0].clientX : e.clientX)) - r.left;
+                const py = (e.clientY || (e.touches ? e.touches[0].clientY : e.clientY)) - r.top;
+                x.beginPath(); x.arc(px, py, 35, 0, Math.PI*2); x.fill(); 
+            };
+            c.onpointermove = scratch;
+        }
+    </script>
+</body>
+</html>
